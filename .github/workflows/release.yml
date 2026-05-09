@@ -1,0 +1,65 @@
+name: Release
+
+# Triggered by pushing a v*.*.* tag — typically:
+#   git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags: ['v*.*.*']
+
+# Top-level perms are read-only; the publish job opts into id-token write.
+permissions:
+  contents: read
+
+jobs:
+  # Re-run the full test suite at the exact tag commit. Belt and braces:
+  # CI on `main` is presumed to have been green when the tag was cut, but
+  # tags can be cut from arbitrary refs and we don't want to ship a build
+  # that fails on a clean checkout.
+  test:
+    name: pytest @ tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --all-groups --frozen
+      - run: uv run ruff check src/ tests/
+      - run: uv run ruff format --check src/ tests/
+      - run: uv run pytest -q
+
+  publish:
+    name: Build + publish to PyPI
+    needs: test
+    runs-on: ubuntu-latest
+    # GitHub environment for PyPI. Configure it in repo Settings → Environments
+    # to require manual approval if you want a human in the loop on each release.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/mcpcaller
+    permissions:
+      # OIDC token for trusted publishing — no PyPI API token needed in repo secrets.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      # Sanity check: the tag must match the version declared in pyproject.toml,
+      # otherwise we'd publish a 1.0.1 wheel under a v1.0.2 tag (or vice versa).
+      - name: Verify tag matches pyproject version
+        run: |
+          tag="${GITHUB_REF#refs/tags/v}"
+          version=$(uv run python -c "import tomllib,sys; print(tomllib.loads(open('pyproject.toml','rb').read().decode())['project']['version'])")
+          if [ "$tag" != "$version" ]; then
+            echo "::error::tag v$tag does not match pyproject version $version"
+            exit 1
+          fi
+
+      - name: Build sdist + wheel
+        run: uv build
+
+      - name: Publish to PyPI (Trusted Publishing via OIDC)
+        run: uv publish --trusted-publishing always
+

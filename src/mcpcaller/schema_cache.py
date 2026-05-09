@@ -22,7 +22,7 @@ from typing import Any
 from filelock import FileLock, Timeout
 from pydantic import BaseModel, ConfigDict, Field
 
-from mcpcli import paths
+from mcpcaller import paths
 
 
 class CachedSchema(BaseModel):

@@ -8,11 +8,11 @@ from typing import Annotated
 
 import typer
 
-from mcpcli import config as cfg
-from mcpcli import output, schema_cache
-from mcpcli.auth import keychain
-from mcpcli.config import HttpServer, StdioServer
-from mcpcli.exit_codes import USAGE_ERROR, CLIError
+from mcpcaller import config as cfg
+from mcpcaller import output, schema_cache
+from mcpcaller.auth import keychain
+from mcpcaller.config import HttpServer, StdioServer
+from mcpcaller.exit_codes import USAGE_ERROR, CLIError
 
 
 def register(app: typer.Typer) -> None:
@@ -24,7 +24,7 @@ def register(app: typer.Typer) -> None:
     ) -> None:
         config = cfg.load(config_path)
         if not config.servers:
-            output.info("no servers configured (try `mcpcli add <name> <target>`)")
+            output.info("no servers configured (try `mcpcaller add <name> <target>`)")
             return
         rows: list[list[str]] = []
         for name, server in config.servers.items():
@@ -55,7 +55,7 @@ def register(app: typer.Typer) -> None:
                 raise CLIError(
                     f"unknown server '{name}'",
                     exit_code=USAGE_ERROR,
-                    hint="run `mcpcli servers` to see what's configured",
+                    hint="run `mcpcaller servers` to see what's configured",
                 )
             config.current = name
             cfg.save(config, config_path)
@@ -116,7 +116,7 @@ def _status_line(name: str, server) -> str:
         elif server.auth == "oauth":
             bundle = keychain.load(name)
             if bundle is None:
-                auth_part = f"FAIL no token (run `mcpcli login {name}`)"
+                auth_part = f"FAIL no token (run `mcpcaller login {name}`)"
             elif bundle.is_expired() and not bundle.refresh_token:
                 auth_part = "FAIL refresh token expired"
             elif bundle.is_expired():

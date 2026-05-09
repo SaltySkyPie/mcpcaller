@@ -47,11 +47,11 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from mcpcli import output
-from mcpcli.auth.keychain import TokenBundle
-from mcpcli.exit_codes import AUTH_ERROR, CLIError
+from mcpcaller import output
+from mcpcaller.auth.keychain import TokenBundle
+from mcpcaller.exit_codes import AUTH_ERROR, CLIError
 
-USER_AGENT = "mcpcli/1.0"
+USER_AGENT = "mcpcaller/1.0"
 
 
 class OAuthMetadata(BaseModel):
@@ -373,7 +373,7 @@ async def register_client(
     metadata: OAuthMetadata,
     *,
     redirect_uris: list[str],
-    client_name: str = "mcpcli",
+    client_name: str = "mcpcaller",
     client: httpx.AsyncClient | None = None,
     scope: str | None = None,
 ) -> tuple[str, str | None]:
@@ -630,13 +630,13 @@ async def refresh(bundle: TokenBundle) -> TokenBundle:
 
     Raises ``CLIError(AUTH_ERROR)`` if there's no refresh token, no token
     endpoint, or the server rejects the request — caller should prompt the
-    user to re-run ``mcpcli login``.
+    user to re-run ``mcpcaller login``.
     """
     if not bundle.refresh_token or not bundle.token_endpoint:
         raise CLIError(
             "no refresh token available",
             exit_code=AUTH_ERROR,
-            hint="run `mcpcli login <server>` to re-authenticate",
+            hint="run `mcpcaller login <server>` to re-authenticate",
         )
     payload = {
         "grant_type": "refresh_token",
@@ -660,7 +660,7 @@ async def refresh(bundle: TokenBundle) -> TokenBundle:
             raise CLIError(
                 f"refresh failed ({r.status_code}): {r.text[:200]}",
                 exit_code=AUTH_ERROR,
-                hint="run `mcpcli login <server>` to re-authenticate",
+                hint="run `mcpcaller login <server>` to re-authenticate",
             )
         data = r.json()
 
@@ -697,7 +697,7 @@ async def device_code_flow(
             raise CLIError(
                 "server does not support the device-code grant",
                 exit_code=AUTH_ERROR,
-                hint="run `mcpcli add` from a desktop machine",
+                hint="run `mcpcaller add` from a desktop machine",
             )
         # PKCE doesn't apply to device-code (no auth-code interception
         # surface), so we skip the S256 check here.

@@ -1,4 +1,4 @@
-"""Tests for ``mcpcli.paths`` — the filesystem-layout helpers."""
+"""Tests for ``mcpcaller.paths`` — the filesystem-layout helpers."""
 
 from __future__ import annotations
 
@@ -6,11 +6,11 @@ import os
 import stat
 from pathlib import Path
 
-from mcpcli import paths
+from mcpcaller import paths
 
 
 def test_override_root_via_env(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("MCPCLI_HOME", str(tmp_path))
+    monkeypatch.setenv("MCPCALLER_HOME", str(tmp_path))
     assert paths.config_dir() == tmp_path / "config"
     assert paths.cache_dir() == tmp_path / "cache"
     assert paths.schemas_dir() == tmp_path / "cache" / "schemas"
@@ -18,7 +18,7 @@ def test_override_root_via_env(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_schema_path_includes_server_name(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("MCPCLI_HOME", str(tmp_path))
+    monkeypatch.setenv("MCPCALLER_HOME", str(tmp_path))
     assert paths.schema_path("foo").name == "foo.json"
     assert paths.schema_lock_path("foo").name == "foo.lock"
     assert paths.token_file_path("foo").name == "foo.json"
@@ -39,9 +39,9 @@ def test_ensure_dir_creates_with_mode(tmp_path: Path) -> None:
 
 
 def test_default_paths_use_platformdirs(monkeypatch) -> None:
-    """When MCPCLI_HOME isn't set, paths come from platformdirs."""
-    monkeypatch.delenv("MCPCLI_HOME", raising=False)
+    """When MCPCALLER_HOME isn't set, paths come from platformdirs."""
+    monkeypatch.delenv("MCPCALLER_HOME", raising=False)
     cd = paths.config_dir()
     cdir = paths.cache_dir()
-    assert "mcpcli" in str(cd).lower()
-    assert "mcpcli" in str(cdir).lower()
+    assert "mcpcaller" in str(cd).lower()
+    assert "mcpcaller" in str(cdir).lower()

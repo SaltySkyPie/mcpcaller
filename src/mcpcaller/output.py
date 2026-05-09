@@ -2,7 +2,7 @@
 
 Two principles drive everything here:
 
-1. **Stdout is for data, stderr is for status.** That way, ``mcpcli x | jq``
+1. **Stdout is for data, stderr is for status.** That way, ``mcpcaller x | jq``
    pipes only the meaningful output and the spinner/log lines go where the
    user sees them on the terminal but they don't pollute the pipe.
 2. **Honour TTY-ness automatically.** If stdout is a pipe, suppress colour
@@ -111,7 +111,7 @@ def warn(message: str) -> None:
 
 def error(message: str, *, hint: str | None = None) -> None:
     stderr_console().print(
-        f"[red]mcpcli:[/red] {message}" if not _state.no_color else f"mcpcli: {message}"
+        f"[red]mcpcaller:[/red] {message}" if not _state.no_color else f"mcpcaller: {message}"
     )
     if hint:
         stderr_console().print(f"  hint: {hint}")

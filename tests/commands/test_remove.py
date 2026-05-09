@@ -1,11 +1,11 @@
-"""Tests for ``mcpcli remove``."""
+"""Tests for ``mcpcaller remove``."""
 
 from __future__ import annotations
 
-from mcpcli import config as cfg
-from mcpcli import schema_cache
-from mcpcli.auth import keychain
-from mcpcli.auth.keychain import TokenBundle
+from mcpcaller import config as cfg
+from mcpcaller import schema_cache
+from mcpcaller.auth import keychain
+from mcpcaller.auth.keychain import TokenBundle
 
 
 def test_remove_wipes_config_cache_and_tokens(run_cli, add_mock_server) -> None:

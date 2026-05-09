@@ -1,0 +1,21 @@
+version: 2
+
+updates:
+  # Python dependencies (uv reads pyproject.toml).
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      python-deps:
+        patterns: ["*"]
+
+  # GitHub Actions versions (so the workflows above stay current).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]

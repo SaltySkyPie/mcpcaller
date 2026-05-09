@@ -8,10 +8,10 @@ from typing import Annotated
 
 import typer
 
-from mcpcli import config as cfg
-from mcpcli import flags as flags_mod
-from mcpcli import output, schema_cache, service
-from mcpcli.exit_codes import USAGE_ERROR, CLIError
+from mcpcaller import config as cfg
+from mcpcaller import flags as flags_mod
+from mcpcaller import output, schema_cache, service
+from mcpcaller.exit_codes import USAGE_ERROR, CLIError
 
 
 def register(app: typer.Typer) -> None:
@@ -121,13 +121,13 @@ def _resolve(server: str | None, config) -> str:
         raise CLIError(
             "no server selected",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli use <name>` or pass --server",
+            hint="run `mcpcaller use <name>` or pass --server",
         )
     if target not in config.servers:
         raise CLIError(
             f"unknown server '{target}'",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli servers` to see what's configured",
+            hint="run `mcpcaller servers` to see what's configured",
         )
     return target
 

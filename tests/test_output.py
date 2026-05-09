@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mcpcli import output
+from mcpcaller import output
 
 
 def test_configure_resets_state() -> None:

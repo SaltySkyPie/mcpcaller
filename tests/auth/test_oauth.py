@@ -26,9 +26,9 @@ import urllib.parse
 import httpx
 import pytest
 
-from mcpcli.auth import oauth
-from mcpcli.auth.keychain import TokenBundle
-from mcpcli.exit_codes import AUTH_ERROR, CLIError
+from mcpcaller.auth import oauth
+from mcpcaller.auth.keychain import TokenBundle
+from mcpcaller.exit_codes import AUTH_ERROR, CLIError
 
 
 def _should_mock(request: httpx.Request) -> bool:

@@ -28,11 +28,11 @@ from mcp.client.streamable_http import streamablehttp_client
 from mcp.shared.exceptions import McpError
 from mcp.types import Implementation
 
-from mcpcli import output
-from mcpcli.config import HttpServer, Server, StdioServer
-from mcpcli.exit_codes import AUTH_ERROR, TRANSPORT_ERROR, CLIError
+from mcpcaller import output
+from mcpcaller.config import HttpServer, Server, StdioServer
+from mcpcaller.exit_codes import AUTH_ERROR, TRANSPORT_ERROR, CLIError
 
-CLIENT_INFO = Implementation(name="mcpcli", version="1.0.0")
+CLIENT_INFO = Implementation(name="mcpcaller", version="1.0.0")
 
 
 @asynccontextmanager
@@ -86,7 +86,7 @@ async def open_session(
             raise CLIError(
                 f"authentication required: {status_err.response.status_code} from server",
                 exit_code=AUTH_ERROR,
-                hint="run `mcpcli login <server>`",
+                hint="run `mcpcaller login <server>`",
                 www_authenticate=www,
             ) from e
 
@@ -95,7 +95,7 @@ async def open_session(
             raise CLIError(
                 f"authentication failed: {msg}",
                 exit_code=AUTH_ERROR,
-                hint="run `mcpcli login <server>`",
+                hint="run `mcpcaller login <server>`",
             ) from e
         raise CLIError(
             f"transport error: {msg}",
@@ -186,7 +186,7 @@ def _classify_error(err: McpError) -> CLIError:
         return CLIError(
             f"unauthorized: {msg}",
             exit_code=AUTH_ERROR,
-            hint="run `mcpcli login <server>`",
+            hint="run `mcpcaller login <server>`",
         )
     # MCP uses standard JSON-RPC codes; -32001 is "method not found", -32602
     # invalid params. We surface them as transport errors since they imply the

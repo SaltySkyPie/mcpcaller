@@ -1,6 +1,6 @@
 """Filesystem locations for config, cache, and tokens.
 
-Centralised so tests can override via ``MCPCLI_HOME`` / ``--config``.
+Centralised so tests can override via ``MCPCALLER_HOME`` / ``--config``.
 """
 
 from __future__ import annotations
@@ -10,16 +10,16 @@ from pathlib import Path
 
 from platformdirs import user_cache_dir, user_config_dir
 
-_APP = "mcpcli"
+_APP = "mcpcaller"
 
 
 def _override_root() -> Path | None:
-    """Return ``MCPCLI_HOME`` if set; everything roots under it.
+    """Return ``MCPCALLER_HOME`` if set; everything roots under it.
 
     This makes it trivial for tests (and headless deploys) to redirect every
-    file mcpcli writes into a single sandboxed directory.
+    file mcpcaller writes into a single sandboxed directory.
     """
-    raw = os.environ.get("MCPCLI_HOME")
+    raw = os.environ.get("MCPCALLER_HOME")
     return Path(raw).expanduser() if raw else None
 
 

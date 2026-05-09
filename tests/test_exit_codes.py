@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from mcpcli import exit_codes
-from mcpcli.exit_codes import CLIError
+from mcpcaller import exit_codes
+from mcpcaller.exit_codes import CLIError
 
 
 def test_constants_have_expected_values() -> None:

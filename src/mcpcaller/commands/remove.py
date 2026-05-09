@@ -1,4 +1,4 @@
-"""``mcpcli remove`` — wipe a server from config + cache + tokens."""
+"""``mcpcaller remove`` — wipe a server from config + cache + tokens."""
 
 from __future__ import annotations
 
@@ -8,10 +8,10 @@ from typing import Annotated
 
 import typer
 
-from mcpcli import config as cfg
-from mcpcli import output, schema_cache
-from mcpcli.auth import keychain
-from mcpcli.exit_codes import USAGE_ERROR, CLIError
+from mcpcaller import config as cfg
+from mcpcaller import output, schema_cache
+from mcpcaller.auth import keychain
+from mcpcaller.exit_codes import USAGE_ERROR, CLIError
 
 
 def register(app: typer.Typer) -> None:
@@ -38,7 +38,7 @@ def _run(name: str, *, yes: bool, config_path: Path | None) -> None:
         raise CLIError(
             f"unknown server '{name}'",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli servers` to see what's configured",
+            hint="run `mcpcaller servers` to see what's configured",
         )
     if not yes and sys.stdin.isatty():
         confirm = input(f"Really remove server '{name}'? [y/N] ").strip().lower()

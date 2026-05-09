@@ -1,12 +1,12 @@
-"""Tests for ``mcpcli login``."""
+"""Tests for ``mcpcaller login``."""
 
 from __future__ import annotations
 
-from mcpcli import config as cfg
-from mcpcli.auth import keychain
-from mcpcli.auth.keychain import TokenBundle
-from mcpcli.config import HttpServer
-from mcpcli.exit_codes import USAGE_ERROR
+from mcpcaller import config as cfg
+from mcpcaller.auth import keychain
+from mcpcaller.auth.keychain import TokenBundle
+from mcpcaller.config import HttpServer
+from mcpcaller.exit_codes import USAGE_ERROR
 
 
 def test_login_unknown_server_errors(run_cli) -> None:
@@ -23,7 +23,7 @@ def test_login_stdio_server_errors(run_cli, add_mock_server) -> None:
 def test_login_runs_browser_flow_and_persists_token(run_cli, monkeypatch) -> None:
     """Login should call browser_flow and store the resulting bundle."""
     # Set up an HTTP server in config (skipping the schema probe).
-    from mcpcli import schema_cache
+    from mcpcaller import schema_cache
 
     config = cfg.Config()
     cfg.add_server(config, "api", HttpServer(transport="http", url="https://x.test", auth="oauth"))
@@ -39,8 +39,8 @@ def test_login_runs_browser_flow_and_persists_token(run_cli, monkeypatch) -> Non
     async def _fake_refresh_schema(name, server):
         return schema_cache.load(name)
 
-    monkeypatch.setattr("mcpcli.commands.login.oauth.browser_flow", _fake_browser)
-    monkeypatch.setattr("mcpcli.commands.login.service.refresh_schema", _fake_refresh_schema)
+    monkeypatch.setattr("mcpcaller.commands.login.oauth.browser_flow", _fake_browser)
+    monkeypatch.setattr("mcpcaller.commands.login.service.refresh_schema", _fake_refresh_schema)
 
     out, err, code = run_cli("login", "api")
     assert code == 0
@@ -51,7 +51,7 @@ def test_login_runs_browser_flow_and_persists_token(run_cli, monkeypatch) -> Non
 
 
 def test_login_device_code_path(run_cli, monkeypatch) -> None:
-    from mcpcli import schema_cache
+    from mcpcaller import schema_cache
 
     config = cfg.Config()
     cfg.add_server(config, "api", HttpServer(transport="http", url="https://x.test", auth="oauth"))
@@ -67,8 +67,8 @@ def test_login_device_code_path(run_cli, monkeypatch) -> None:
     async def _refresh(name, server):
         return schema_cache.load(name)
 
-    monkeypatch.setattr("mcpcli.commands.login.oauth.device_code_flow", _device)
-    monkeypatch.setattr("mcpcli.commands.login.service.refresh_schema", _refresh)
+    monkeypatch.setattr("mcpcaller.commands.login.oauth.device_code_flow", _device)
+    monkeypatch.setattr("mcpcaller.commands.login.service.refresh_schema", _refresh)
 
     out, err, code = run_cli("login", "api", "--device-code")
     assert code == 0

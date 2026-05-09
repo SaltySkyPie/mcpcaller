@@ -3,7 +3,7 @@
 Tool dispatch is the trickiest piece — typer can't statically know what
 flags each tool accepts (they come from JSON Schema at runtime). So we
 register placeholder commands at the typer level and intercept the rest of
-``argv`` manually inside :mod:`mcpcli.cli`.
+``argv`` manually inside :mod:`mcpcaller.cli`.
 """
 
 from __future__ import annotations
@@ -17,10 +17,10 @@ from typing import Any
 from mcp.shared.exceptions import McpError
 from pydantic import AnyUrl
 
-from mcpcli import config as cfg
-from mcpcli import flags as flags_mod
-from mcpcli import output, schema_cache, service
-from mcpcli.exit_codes import (
+from mcpcaller import config as cfg
+from mcpcaller import flags as flags_mod
+from mcpcaller import output, schema_cache, service
+from mcpcaller.exit_codes import (
     SCHEMA_MISMATCH,
     TOOL_ERROR,
     USAGE_ERROR,
@@ -45,7 +45,7 @@ async def call_tool_async(
         raise CLIError(
             f"unknown server '{server_name}'",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli servers` to see what's configured",
+            hint="run `mcpcaller servers` to see what's configured",
         )
 
     cached = schema_cache.load(server_name)
@@ -62,7 +62,7 @@ async def call_tool_async(
         raise CLIError(
             f"no tool '{tool_name}' on server '{server_name}'",
             exit_code=USAGE_ERROR,
-            hint=f"run `mcpcli tools {server_name}` to see what's available",
+            hint=f"run `mcpcaller tools {server_name}` to see what's available",
         )
 
     if "--help" in argv or "-h" in argv:
@@ -123,7 +123,7 @@ async def read_resource_async(
         raise CLIError(
             f"unknown server '{server_name}'",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli servers` to see what's configured",
+            hint="run `mcpcaller servers` to see what's configured",
         )
 
     server = config.servers[server_name]
@@ -159,7 +159,7 @@ async def render_prompt_async(
         raise CLIError(
             f"unknown server '{server_name}'",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli servers` to see what's configured",
+            hint="run `mcpcaller servers` to see what's configured",
         )
 
     cached = schema_cache.load(server_name)
@@ -176,7 +176,7 @@ async def render_prompt_async(
         )
 
     if "--help" in argv or "-h" in argv:
-        from mcpcli.commands.inspect import _describe_prompt  # avoid cycles
+        from mcpcaller.commands.inspect import _describe_prompt  # avoid cycles
 
         await _describe_prompt(prompt_name, server_name, config_path)
         return 0
@@ -404,5 +404,5 @@ def _resolve(server: str | None, config_path: Path | None) -> str:
     raise CLIError(
         "no server selected",
         exit_code=USAGE_ERROR,
-        hint="run `mcpcli use <name>` or pass --server",
+        hint="run `mcpcaller use <name>` or pass --server",
     )

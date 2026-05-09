@@ -7,8 +7,8 @@ from datetime import UTC, datetime, timedelta
 
 import keyring.errors
 
-from mcpcli.auth import keychain
-from mcpcli.auth.keychain import TokenBundle
+from mcpcaller.auth import keychain
+from mcpcaller.auth.keychain import TokenBundle
 
 
 def _bundle() -> TokenBundle:
@@ -44,14 +44,14 @@ def test_delete_is_idempotent() -> None:
 
 def test_env_override_takes_precedence(monkeypatch) -> None:
     keychain.save("srv", _bundle())
-    monkeypatch.setenv("MCPCLI_TOKEN_SRV", "from-env")
+    monkeypatch.setenv("MCPCALLER_TOKEN_SRV", "from-env")
     loaded = keychain.load("srv")
     assert loaded is not None
     assert loaded.access_token == "from-env"
 
 
 def test_env_override_handles_dashes(monkeypatch) -> None:
-    monkeypatch.setenv("MCPCLI_TOKEN_MY_APP", "tok")
+    monkeypatch.setenv("MCPCALLER_TOKEN_MY_APP", "tok")
     loaded = keychain.load("my-app")
     assert loaded is not None and loaded.access_token == "tok"
 
@@ -74,7 +74,7 @@ def test_file_fallback_when_keyring_fails(tmp_path, monkeypatch) -> None:
 
     # File should be chmod 600 on POSIX.
     if os.name != "nt":
-        from mcpcli import paths
+        from mcpcaller import paths
 
         mode = stat.S_IMODE(paths.token_file_path("srv").stat().st_mode)
         assert mode == 0o600
@@ -103,12 +103,12 @@ def test_token_bundle_handles_naive_datetime() -> None:
 
 
 def test_corrupt_keychain_payload_returns_none(memory_keyring) -> None:
-    memory_keyring.set_password("mcpcli:srv", "default", "{not json")
+    memory_keyring.set_password("mcpcaller:srv", "default", "{not json")
     assert keychain.load("srv") is None
 
 
 def _save_in_process(home: str, server: str) -> None:
-    os.environ["MCPCLI_HOME"] = home
+    os.environ["MCPCALLER_HOME"] = home
     # Simulate keyring being unavailable so we exercise the file path
     import keyring as kr
     import keyring.errors as kr_errors
@@ -119,7 +119,7 @@ def _save_in_process(home: str, server: str) -> None:
     kr.set_password = boom  # type: ignore[assignment]
     kr.get_password = boom  # type: ignore[assignment]
 
-    from mcpcli.auth import keychain as inner
+    from mcpcaller.auth import keychain as inner
 
     bundle = TokenBundle(access_token="from-" + str(os.getpid()))
     inner.save(server, bundle)
@@ -127,7 +127,7 @@ def _save_in_process(home: str, server: str) -> None:
 
 def test_concurrent_file_writes_dont_corrupt(tmp_path, monkeypatch) -> None:
     """Two processes writing to the file token store shouldn't corrupt it."""
-    monkeypatch.setenv("MCPCLI_HOME", str(tmp_path))
+    monkeypatch.setenv("MCPCALLER_HOME", str(tmp_path))
     ctx = multiprocessing.get_context("spawn")
     procs = [ctx.Process(target=_save_in_process, args=(str(tmp_path), "srv")) for _ in range(3)]
     for p in procs:
@@ -137,7 +137,7 @@ def test_concurrent_file_writes_dont_corrupt(tmp_path, monkeypatch) -> None:
     for p in procs:
         assert p.exitcode == 0, "subprocess died"
     # File should be readable JSON.
-    from mcpcli import paths
+    from mcpcaller import paths
 
     payload = paths.token_file_path("srv").read_text()
     assert payload.startswith("{")

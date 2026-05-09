@@ -1,10 +1,10 @@
-"""Tests for ``mcpcli refresh`` (schema refresh)."""
+"""Tests for ``mcpcaller refresh`` (schema refresh)."""
 
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from mcpcli import schema_cache
+from mcpcaller import schema_cache
 
 
 def test_refresh_current_server(run_cli, add_mock_server) -> None:

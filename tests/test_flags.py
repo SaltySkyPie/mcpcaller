@@ -1,4 +1,4 @@
-"""Tests for ``mcpcli.flags`` — the JSON Schema → CLI mapper.
+"""Tests for ``mcpcaller.flags`` — the JSON Schema → CLI mapper.
 
 Per the spec, this module needs 100% line coverage. Most of the surface
 is exercised through :func:`flags.parse` since that's the user-facing
@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from mcpcli import flags
-from mcpcli.exit_codes import CLIError
+from mcpcaller import flags
+from mcpcaller.exit_codes import CLIError
 from tests.fixtures.sample_schemas import (
     COMPLEX_TOOL,
     EMPTY_TOOL,

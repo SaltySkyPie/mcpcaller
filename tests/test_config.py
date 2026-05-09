@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from mcpcli import config as cfg
-from mcpcli.config import Config, HttpServer, StdioServer
-from mcpcli.exit_codes import CLIError
+from mcpcaller import config as cfg
+from mcpcaller.config import Config, HttpServer, StdioServer
+from mcpcaller.exit_codes import CLIError
 
 
 def test_load_returns_empty_when_missing(tmp_path: Path) -> None:

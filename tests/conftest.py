@@ -2,13 +2,13 @@
 
 Key design decisions:
 
-- Every test gets its own ``MCPCLI_HOME`` under ``tmp_path`` so we never
+- Every test gets its own ``MCPCALLER_HOME`` under ``tmp_path`` so we never
   touch the real user's config or keychain.
 - The ``keyring`` backend is replaced with an in-memory dict — that way the
   OAuth tests, the keychain tests, and the command tests all behave
   deterministically without poking the host OS.
 - ``mock_server_command`` returns the argv to launch our in-process MCP
-  fixture as a subprocess. Tests can plug it into ``mcpcli add``.
+  fixture as a subprocess. Tests can plug it into ``mcpcaller add``.
 """
 
 from __future__ import annotations
@@ -67,12 +67,12 @@ def memory_keyring(monkeypatch: pytest.MonkeyPatch) -> Iterator[_MemoryKeyring]:
 
 @pytest.fixture(autouse=True)
 def sandbox_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Point everything mcpcli writes at ``tmp_path/mcpcli``."""
-    home = tmp_path / "mcpcli"
-    monkeypatch.setenv("MCPCLI_HOME", str(home))
-    # Don't let MCPCLI_TOKEN_* / MCPCLI_SERVER leak from the parent env.
+    """Point everything mcpcaller writes at ``tmp_path/mcpcaller``."""
+    home = tmp_path / "mcpcaller"
+    monkeypatch.setenv("MCPCALLER_HOME", str(home))
+    # Don't let MCPCALLER_TOKEN_* / MCPCALLER_SERVER leak from the parent env.
     for k in list(os.environ):
-        if k.startswith("MCPCLI_TOKEN_") or k == "MCPCLI_SERVER":
+        if k.startswith("MCPCALLER_TOKEN_") or k == "MCPCALLER_SERVER":
             monkeypatch.delenv(k, raising=False)
     return home
 
@@ -97,7 +97,7 @@ def repo_root() -> Path:
 @pytest.fixture(autouse=True)
 def reset_output_state(monkeypatch: pytest.MonkeyPatch) -> None:
     """Reset the global output config between tests."""
-    from mcpcli import output
+    from mcpcaller import output
 
     output.configure()
 
@@ -124,7 +124,7 @@ def run_cli(
     )
 
     def _run(*argv: str, expect_exit: int | None = 0) -> tuple[str, str, int]:
-        from mcpcli import cli
+        from mcpcaller import cli
 
         code = cli.main(list(argv))
         captured = capfd.readouterr()
@@ -151,13 +151,13 @@ def add_mock_server(run_cli, mock_server_command):
 
 
 def cli_subprocess(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
-    """Convenience for tests that need a real ``mcpcli`` binary in PATH.
+    """Convenience for tests that need a real ``mcpcaller`` binary in PATH.
 
     Most tests prefer the in-process ``run_cli`` helper, but the few
     concurrency tests need real processes.
     """
     return subprocess.run(
-        ["mcpcli", *args],
+        ["mcpcaller", *args],
         capture_output=True,
         text=True,
         env={**os.environ, **(env or {})},

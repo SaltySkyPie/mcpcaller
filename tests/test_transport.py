@@ -1,4 +1,4 @@
-"""Tests for ``mcpcli.transport`` — the layer between commands and mcp."""
+"""Tests for ``mcpcaller.transport`` — the layer between commands and mcp."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ import sys
 
 import pytest
 
-from mcpcli import transport
-from mcpcli.config import HttpServer, StdioServer
-from mcpcli.exit_codes import TRANSPORT_ERROR, CLIError
+from mcpcaller import transport
+from mcpcaller.config import HttpServer, StdioServer
+from mcpcaller.exit_codes import TRANSPORT_ERROR, CLIError
 
 
 @pytest.mark.asyncio

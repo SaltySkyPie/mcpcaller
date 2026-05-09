@@ -4,9 +4,9 @@ There are two distinct categories of commands:
 
 1. **Static** — ``add``, ``remove``, ``servers``, ``status``, ``tools``,
    ``read``, ``prompt``, etc. Standard typer commands.
-2. **Dynamic** — ``mcpcli [<server>] <tool> [--flags]``. The tool name
+2. **Dynamic** — ``mcpcaller [<server>] <tool> [--flags]``. The tool name
    isn't known to typer at decoration time. We resolve it ourselves before
-   handing control off to typer, so users get the same ``mcpcli`` binary
+   handing control off to typer, so users get the same ``mcpcaller`` binary
    for everything.
 
 The flow:
@@ -14,7 +14,7 @@ The flow:
     sys.argv → preprocess() → either:
        * matches a static command → typer handles it
        * looks like a tool/prompt invocation → we dispatch directly via
-         :mod:`mcpcli.commands.invoke` and exit
+         :mod:`mcpcaller.commands.invoke` and exit
 
 This way the user types one binary name; the harness underneath knows when
 to call typer and when to bypass it.
@@ -30,46 +30,46 @@ from typing import Annotated
 
 import typer
 
-from mcpcli import config as cfg
-from mcpcli import output, schema_cache
-from mcpcli.commands import (
+from mcpcaller import config as cfg
+from mcpcaller import output, schema_cache
+from mcpcaller.commands import (
     add as cmd_add,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     completion as cmd_completion,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     help_topics,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     inspect as cmd_inspect,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     invoke as cmd_invoke,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     login as cmd_login,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     logout as cmd_logout,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     refresh as cmd_refresh,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     remove as cmd_remove,
 )
-from mcpcli.commands import (
+from mcpcaller.commands import (
     servers as cmd_servers,
 )
-from mcpcli.exit_codes import (
+from mcpcaller.exit_codes import (
     OK,
     USAGE_ERROR,
     CLIError,
 )
 
 app = typer.Typer(
-    name="mcpcli",
+    name="mcpcaller",
     help="Native CLI for any MCP server.",
     no_args_is_help=True,
     add_completion=True,
@@ -187,7 +187,7 @@ def _extract_globals_anywhere(argv: list[str]) -> tuple[list[str], list[str]]:
     """Pull global flags out of any position in ``argv``.
 
     Used inside the dynamic dispatch path so users can write
-    ``mcpcli mock echo --message "x" --json`` without ``--json`` being
+    ``mcpcaller mock echo --message "x" --json`` without ``--json`` being
     mistaken for a tool flag.
     """
     pulled: list[str] = []
@@ -263,7 +263,7 @@ def _resolve_server_from_argv(
     argv excludes the consumed server token (if any) and the ``--server`` flag.
 
     Resolution order matches the spec (highest first):
-        positional > --server flag > MCPCLI_SERVER env > current
+        positional > --server flag > MCPCALLER_SERVER env > current
     """
     server, rest = _extract_server_flag(argv_after_globals)
 
@@ -280,7 +280,7 @@ def _resolve_server_from_argv(
                 output.warn(
                     f"'{candidate}' resolved as server name (also a tool on "
                     f"'{config.current}'). Use --server to disambiguate. "
-                    "See `mcpcli help selection`."
+                    "See `mcpcaller help selection`."
                 )
                 collision_warned = True
         if server and server != candidate:
@@ -290,7 +290,7 @@ def _resolve_server_from_argv(
     if server:
         return server, rest, collision_warned
 
-    env_server = os.environ.get("MCPCLI_SERVER")
+    env_server = os.environ.get("MCPCALLER_SERVER")
     if env_server:
         return env_server, rest, collision_warned
 
@@ -360,11 +360,11 @@ def main(argv: list[str] | None = None) -> int:
     if server is None:
         output.error(
             "no server selected and no static command matched",
-            hint="run `mcpcli use <name>` or `mcpcli --help` for usage",
+            hint="run `mcpcaller use <name>` or `mcpcaller --help` for usage",
         )
         return USAGE_ERROR
     if not after:
-        # `mcpcli <server>` with no tool name — show that server's tools.
+        # `mcpcaller <server>` with no tool name — show that server's tools.
         return _run_typer(leading + extra_globals + ["tools", server])
 
     tool_name = after[0]
@@ -418,7 +418,7 @@ def _run_typer(argv: list[str]) -> int:
 
 
 def cli() -> None:
-    """Console entry point that the ``mcpcli`` binary calls."""
+    """Console entry point that the ``mcpcaller`` binary calls."""
     sys.exit(main())
 
 
@@ -427,7 +427,7 @@ def cli() -> None:
 # we can return real exit codes.
 
 # Only define the script entrypoint when explicitly invoked, but pyproject
-# refers to ``mcpcli.cli:app`` for backward compat with PyPI tooling. Both
+# refers to ``mcpcaller.cli:app`` for backward compat with PyPI tooling. Both
 # work — calling ``app()`` returns nothing, and ``main()`` is the canonical
 # way to drive the CLI from tests.
 __all__ = ["app", "main", "cli"]

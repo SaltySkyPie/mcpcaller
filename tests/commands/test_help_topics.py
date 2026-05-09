@@ -1,4 +1,4 @@
-"""Tests for ``mcpcli help <topic>``."""
+"""Tests for ``mcpcaller help <topic>``."""
 
 from __future__ import annotations
 

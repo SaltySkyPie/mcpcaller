@@ -1,4 +1,4 @@
-"""``mcpcli refresh`` — re-fetch schema for one server or all of them."""
+"""``mcpcaller refresh`` — re-fetch schema for one server or all of them."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from typing import Annotated
 
 import typer
 
-from mcpcli import config as cfg
-from mcpcli import output, service
-from mcpcli.exit_codes import USAGE_ERROR, CLIError
+from mcpcaller import config as cfg
+from mcpcaller import output, service
+from mcpcaller.exit_codes import USAGE_ERROR, CLIError
 
 
 def register(app: typer.Typer) -> None:
@@ -49,7 +49,7 @@ async def _run(name: str | None, *, all_servers: bool, config_path: Path | None)
         raise CLIError(
             "no server specified and no current server set",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli use <name>` or pass <name> to refresh",
+            hint="run `mcpcaller use <name>` or pass <name> to refresh",
         )
     await _refresh_one(target, config)
 
@@ -59,7 +59,7 @@ async def _refresh_one(name: str, config) -> None:
         raise CLIError(
             f"unknown server '{name}'",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli servers` to see what's configured",
+            hint="run `mcpcaller servers` to see what's configured",
         )
     cached = await service.refresh_schema(name, config.servers[name])
     output.success(

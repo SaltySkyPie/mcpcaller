@@ -32,7 +32,7 @@ def test_call_tool_via_server_flag(run_cli, add_mock_server) -> None:
 def test_call_tool_via_env(run_cli, add_mock_server, monkeypatch) -> None:
     add_mock_server("a")
     add_mock_server("b")
-    monkeypatch.setenv("MCPCLI_SERVER", "b")
+    monkeypatch.setenv("MCPCALLER_SERVER", "b")
     out, err, code = run_cli("echo", "--message", "from-env")
     assert out.strip() == "from-env"
 
@@ -98,7 +98,7 @@ def test_call_tool_with_complex_args(run_cli, add_mock_server) -> None:
 
 
 def test_call_tool_via_server_alone_lists_tools(run_cli, add_mock_server) -> None:
-    """`mcpcli mock` with no tool should list tools."""
+    """`mcpcaller mock` with no tool should list tools."""
     add_mock_server("mock")
     out, err, code = run_cli("mock")
     assert "echo" in out

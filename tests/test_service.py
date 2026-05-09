@@ -1,4 +1,4 @@
-"""Tests for the ``mcpcli.service`` glue layer."""
+"""Tests for the ``mcpcaller.service`` glue layer."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from datetime import UTC
 
 import pytest
 
-from mcpcli import config as cfg
-from mcpcli import schema_cache, service
-from mcpcli.auth import keychain
-from mcpcli.auth.keychain import TokenBundle
-from mcpcli.config import HttpServer, StdioServer
+from mcpcaller import config as cfg
+from mcpcaller import schema_cache, service
+from mcpcaller.auth import keychain
+from mcpcaller.auth.keychain import TokenBundle
+from mcpcaller.config import HttpServer, StdioServer
 
 
 def _stdio_server(repo_root) -> StdioServer:
@@ -54,7 +54,7 @@ async def test_get_token_refreshes_when_expired(monkeypatch) -> None:
     async def _fake_refresh(b):
         return TokenBundle(access_token="NEW", refresh_token=b.refresh_token)
 
-    monkeypatch.setattr("mcpcli.service.oauth.refresh", _fake_refresh)
+    monkeypatch.setattr("mcpcaller.service.oauth.refresh", _fake_refresh)
     bundle = await service.get_token("api", server)
     assert bundle is not None and bundle.access_token == "NEW"
     # Persisted.
@@ -126,7 +126,7 @@ async def test_session_for_lazy_login_persists_auth_to_disk(monkeypatch) -> None
     """After a successful lazy login, the on-disk config should remember
     that this server now uses oauth — otherwise the next invocation would
     ignore the keychain token and force another login."""
-    from mcpcli.exit_codes import AUTH_ERROR, CLIError
+    from mcpcaller.exit_codes import AUTH_ERROR, CLIError
 
     server = HttpServer(transport="http", url="https://x.test", auth="none")
     config = cfg.Config()
@@ -167,7 +167,7 @@ async def test_session_for_yields_exactly_once_on_retry_failure(monkeypatch) -> 
     """If the second attempt also fails, the caller should see a clean
     CLIError, not a "generator didn't yield" RuntimeError from
     asynccontextmanager."""
-    from mcpcli.exit_codes import AUTH_ERROR, CLIError
+    from mcpcaller.exit_codes import AUTH_ERROR, CLIError
 
     server = HttpServer(transport="http", url="https://x.test", auth="oauth")
     config = cfg.Config()
@@ -255,7 +255,7 @@ async def test_fetch_schemas_swallows_method_not_found(monkeypatch) -> None:
 async def test_refresh_schema_lock_timeout_uses_transport_error(monkeypatch, repo_root) -> None:
     """LockTimeout should raise CLIError(TRANSPORT_ERROR), not AUTH_ERROR —
     a stuck cache lock is a resource-contention issue, not auth."""
-    from mcpcli.exit_codes import TRANSPORT_ERROR, CLIError
+    from mcpcaller.exit_codes import TRANSPORT_ERROR, CLIError
 
     server = _stdio_server(repo_root)
     config = cfg.Config(servers={"mock": server}, current="mock")

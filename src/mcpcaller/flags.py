@@ -35,7 +35,7 @@ from typing import Any
 
 import jsonschema
 
-from mcpcli.exit_codes import USAGE_ERROR, CLIError
+from mcpcaller.exit_codes import USAGE_ERROR, CLIError
 
 
 @dataclass

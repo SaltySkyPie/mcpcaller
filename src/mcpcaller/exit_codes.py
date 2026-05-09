@@ -1,4 +1,4 @@
-"""Stable exit code contract for mcpcli — see README ("Exit codes" section)."""
+"""Stable exit code contract for mcpcaller — see README ("Exit codes" section)."""
 
 from __future__ import annotations
 

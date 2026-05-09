@@ -1,4 +1,4 @@
-"""``mcpcli add`` — register a server, run auth, cache schema."""
+"""``mcpcaller add`` — register a server, run auth, cache schema."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from typing import Annotated
 
 import typer
 
-from mcpcli import config as cfg
-from mcpcli import output, schema_cache, service
-from mcpcli.auth import keychain, oauth
-from mcpcli.config import HttpServer, StdioServer
-from mcpcli.exit_codes import AUTH_ERROR, USAGE_ERROR, CLIError
+from mcpcaller import config as cfg
+from mcpcaller import output, schema_cache, service
+from mcpcaller.auth import keychain, oauth
+from mcpcaller.config import HttpServer, StdioServer
+from mcpcaller.exit_codes import AUTH_ERROR, USAGE_ERROR, CLIError
 
 
 def register(app: typer.Typer) -> None:
@@ -92,7 +92,7 @@ async def _add_async(
         raise CLIError(
             "missing target (URL or stdio command)",
             exit_code=USAGE_ERROR,
-            hint="see `mcpcli help add` for examples",
+            hint="see `mcpcaller help add` for examples",
         )
 
     parsed_headers = _parse_headers(headers)
@@ -107,7 +107,7 @@ async def _add_async(
         raise CLIError(
             f"server '{name}' already exists with a different target",
             exit_code=USAGE_ERROR,
-            hint=f"run `mcpcli remove {name}` first",
+            hint=f"run `mcpcaller remove {name}` first",
         )
 
     # If OAuth was forced via --device-code without --no-login we run login first
@@ -122,7 +122,7 @@ async def _add_async(
         keychain.save(name, bundle)
         server.auth = "oauth"
 
-    # Persist before probing — that way the user can `mcpcli login` later if the
+    # Persist before probing — that way the user can `mcpcaller login` later if the
     # probe fails. We re-save after the probe sets `auth=oauth` if discovered.
     server.added_at = cfg.utcnow_iso()
     cfg.add_server(config, name, server, set_current=set_current)

@@ -1,9 +1,9 @@
-"""Tests for ``mcpcli add``."""
+"""Tests for ``mcpcaller add``."""
 
 from __future__ import annotations
 
-from mcpcli import config as cfg
-from mcpcli import schema_cache
+from mcpcaller import config as cfg
+from mcpcaller import schema_cache
 
 
 def test_add_stdio_server(run_cli, mock_server_command) -> None:
@@ -60,10 +60,10 @@ def test_add_existing_name_different_target_errors(run_cli, mock_server_command)
 def test_add_http_with_static_header(run_cli, monkeypatch) -> None:
     """A static-header server should not require auth probing for headers."""
     # Force the probe to be skipped — we just want to check the config is written.
-    from mcpcli import service
+    from mcpcaller import service
 
     async def _fake_refresh(name, server):
-        from mcpcli import schema_cache as sc
+        from mcpcaller import schema_cache as sc
 
         return sc.save(name, tools=[], resources=[], prompts=[])
 
@@ -96,8 +96,8 @@ def test_add_no_target_errors(run_cli) -> None:
 
 def test_add_with_no_login(run_cli, monkeypatch) -> None:
     """--no-login should let auth-required servers be added without OAuth."""
-    from mcpcli import service
-    from mcpcli.exit_codes import AUTH_ERROR, CLIError
+    from mcpcaller import service
+    from mcpcaller.exit_codes import AUTH_ERROR, CLIError
 
     calls = {"refresh": 0}
 
@@ -116,8 +116,8 @@ def test_add_with_no_login(run_cli, monkeypatch) -> None:
 
 def test_add_url_detection(run_cli, monkeypatch) -> None:
     """An https:// target should be treated as HTTP, not stdio."""
-    from mcpcli import schema_cache as sc
-    from mcpcli import service
+    from mcpcaller import schema_cache as sc
+    from mcpcaller import service
 
     async def _refresh(name, server):
         return sc.save(name, tools=[], resources=[], prompts=[])
@@ -129,8 +129,8 @@ def test_add_url_detection(run_cli, monkeypatch) -> None:
 
 
 def test_add_sse_transport_autodetected_from_url(run_cli, monkeypatch) -> None:
-    from mcpcli import schema_cache as sc
-    from mcpcli import service
+    from mcpcaller import schema_cache as sc
+    from mcpcaller import service
 
     async def _refresh(name, server):
         return sc.save(name, tools=[], resources=[], prompts=[])
@@ -142,8 +142,8 @@ def test_add_sse_transport_autodetected_from_url(run_cli, monkeypatch) -> None:
 
 
 def test_add_transport_override(run_cli, monkeypatch) -> None:
-    from mcpcli import schema_cache as sc
-    from mcpcli import service
+    from mcpcaller import schema_cache as sc
+    from mcpcaller import service
 
     async def _refresh(name, server):
         return sc.save(name, tools=[], resources=[], prompts=[])

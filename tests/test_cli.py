@@ -1,8 +1,8 @@
-"""Tests for the top-level CLI dispatcher in ``mcpcli.cli``."""
+"""Tests for the top-level CLI dispatcher in ``mcpcaller.cli``."""
 
 from __future__ import annotations
 
-from mcpcli import cli
+from mcpcaller import cli
 
 
 def test_no_args_shows_help(run_cli) -> None:
@@ -83,7 +83,7 @@ def test_resolve_server_env_overrides_current(run_cli, add_mock_server, monkeypa
     add_mock_server("a")
     add_mock_server("b")
     # Current is "a"; env says "b".
-    monkeypatch.setenv("MCPCLI_SERVER", "b")
+    monkeypatch.setenv("MCPCALLER_SERVER", "b")
     server, _, _ = cli._resolve_server_from_argv(["echo"], None)
     assert server == "b"
 
@@ -93,7 +93,7 @@ def test_dispatch_with_collision_warning(run_cli, add_mock_server) -> None:
     tool, the server interpretation wins and we print a warning."""
     add_mock_server("first")
     add_mock_server("echo")  # weird but valid: server named after a tool
-    # `mcpcli echo echo --message x` → server=echo, tool=echo.
+    # `mcpcaller echo echo --message x` → server=echo, tool=echo.
     out, err, code = run_cli("echo", "echo", "--message", "x")
     assert code == 0
     assert "x" in out

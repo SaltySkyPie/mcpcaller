@@ -1,8 +1,8 @@
-"""Tests for ``mcpcli servers``, ``use``, ``current``, ``status``."""
+"""Tests for ``mcpcaller servers``, ``use``, ``current``, ``status``."""
 
 from __future__ import annotations
 
-from mcpcli import config as cfg
+from mcpcaller import config as cfg
 
 
 def test_servers_empty(run_cli) -> None:

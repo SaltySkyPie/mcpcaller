@@ -552,7 +552,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mcpcli"
+name = "mcpcaller"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [

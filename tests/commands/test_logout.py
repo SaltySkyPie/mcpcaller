@@ -1,12 +1,12 @@
-"""Tests for ``mcpcli logout`` and ``mcpcli refresh-token``."""
+"""Tests for ``mcpcaller logout`` and ``mcpcaller refresh-token``."""
 
 from __future__ import annotations
 
-from mcpcli import config as cfg
-from mcpcli.auth import keychain
-from mcpcli.auth.keychain import TokenBundle
-from mcpcli.config import HttpServer
-from mcpcli.exit_codes import USAGE_ERROR
+from mcpcaller import config as cfg
+from mcpcaller.auth import keychain
+from mcpcaller.auth.keychain import TokenBundle
+from mcpcaller.config import HttpServer
+from mcpcaller.exit_codes import USAGE_ERROR
 
 
 def _seed_oauth_server() -> None:
@@ -52,12 +52,12 @@ def test_refresh_token_uses_stored_refresh(run_cli, monkeypatch) -> None:
         return TokenBundle(access_token="NEW", refresh_token="R")
 
     async def _refresh_schema(name, server):
-        from mcpcli import schema_cache
+        from mcpcaller import schema_cache
 
         return schema_cache.save(name, tools=[], resources=[], prompts=[])
 
-    monkeypatch.setattr("mcpcli.commands.logout.oauth_module.refresh", _refresh)
-    monkeypatch.setattr("mcpcli.commands.logout.service.refresh_schema", _refresh_schema)
+    monkeypatch.setattr("mcpcaller.commands.logout.oauth_module.refresh", _refresh)
+    monkeypatch.setattr("mcpcaller.commands.logout.service.refresh_schema", _refresh_schema)
 
     out, err, code = run_cli("refresh-token", "api")
     assert code == 0

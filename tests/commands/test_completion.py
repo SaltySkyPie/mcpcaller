@@ -1,4 +1,4 @@
-"""Tests for ``mcpcli completion <shell>``."""
+"""Tests for ``mcpcaller completion <shell>``."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import pytest
 def test_completion_emits_script(run_cli, shell: str) -> None:
     out, err, code = run_cli("completion", shell)
     assert code == 0
-    assert "mcpcli" in out.lower()
+    assert "mcpcaller" in out.lower()
 
 
 def test_completion_unknown_shell_errors(run_cli) -> None:

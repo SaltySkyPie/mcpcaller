@@ -20,19 +20,19 @@ from typing import Any
 from mcp.client.session import ClientSession
 from mcp.shared.exceptions import McpError
 
-from mcpcli import config as cfg
-from mcpcli import schema_cache, transport
-from mcpcli.auth import keychain, oauth
-from mcpcli.auth.keychain import TokenBundle
-from mcpcli.config import Config, HttpServer, Server
-from mcpcli.exit_codes import AUTH_ERROR, TRANSPORT_ERROR, CLIError
+from mcpcaller import config as cfg
+from mcpcaller import schema_cache, transport
+from mcpcaller.auth import keychain, oauth
+from mcpcaller.auth.keychain import TokenBundle
+from mcpcaller.config import Config, HttpServer, Server
+from mcpcaller.exit_codes import AUTH_ERROR, TRANSPORT_ERROR, CLIError
 
 
 async def get_token(server_name: str, server: Server) -> TokenBundle | None:
     """Resolve the bearer token for ``server`` if any.
 
     Order of precedence:
-    1. ``MCPCLI_TOKEN_<NAME>`` env var.
+    1. ``MCPCALLER_TOKEN_<NAME>`` env var.
     2. Keychain entry.
     3. File fallback.
     Then refreshes the access token if it's expired and we have a refresh token.
@@ -174,7 +174,7 @@ async def refresh_schema(server_name: str, server: Server) -> schema_cache.Cache
 
     The lock only covers the local ``schema_cache.save`` call — *not* the
     network round trip. Holding it across the MCP session would block any
-    parallel ``mcpcli`` invocation that wants to read the cache (potentially
+    parallel ``mcpcaller`` invocation that wants to read the cache (potentially
     for minutes during an OAuth login), without actually preventing
     concurrent fetches: ``os.replace`` is atomic on the same filesystem so
     the worst-case is one redundant fetch, not a corrupt cache.
@@ -196,7 +196,7 @@ async def refresh_schema(server_name: str, server: Server) -> schema_cache.Cache
         raise CLIError(
             f"timed out waiting for schema lock on {server_name}",
             exit_code=TRANSPORT_ERROR,
-            hint="another mcpcli process may be writing the cache",
+            hint="another mcpcaller process may be writing the cache",
         ) from e
 
 

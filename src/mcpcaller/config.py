@@ -1,8 +1,8 @@
 """Config file reading/writing and pydantic models.
 
-The config file lives at ``~/.config/mcpcli/config.json`` (or wherever
+The config file lives at ``~/.config/mcpcaller/config.json`` (or wherever
 ``platformdirs.user_config_dir`` resolves to) unless the user passes
-``--config`` or sets ``MCPCLI_HOME``.
+``--config`` or sets ``MCPCALLER_HOME``.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from mcpcli import paths
+from mcpcaller import paths
 
 
 class Defaults(BaseModel):
@@ -128,7 +128,7 @@ def add_server(
     """Insert/replace a server, optionally promoting it to current.
 
     ``set_current=None`` means "only set as current if this is the first server",
-    matching the spec's default for ``mcpcli add``.
+    matching the spec's default for ``mcpcaller add``.
     """
     is_first = not config.servers
     config.servers[name] = server
@@ -146,11 +146,11 @@ def remove_server(config: Config, name: str) -> Config:
 
 def get_server(config: Config, name: str) -> Server:
     if name not in config.servers:
-        from mcpcli.exit_codes import USAGE_ERROR, CLIError
+        from mcpcaller.exit_codes import USAGE_ERROR, CLIError
 
         raise CLIError(
             f"unknown server '{name}'",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli servers` to see what's configured",
+            hint="run `mcpcaller servers` to see what's configured",
         )
     return config.servers[name]

@@ -7,7 +7,7 @@ small and avoids partial-update races.
 
 When ``keyring`` is unavailable (headless Linux without libsecret, ``no
 backend available``, ``KeyringLocked``, etc.) we fall back to a chmod-600
-file in ``~/.config/mcpcli/tokens/<server>.json``.
+file in ``~/.config/mcpcaller/tokens/<server>.json``.
 """
 
 from __future__ import annotations
@@ -22,10 +22,10 @@ import keyring.errors
 from filelock import FileLock
 from pydantic import BaseModel, ConfigDict, Field
 
-from mcpcli import paths
+from mcpcaller import paths
 
-SERVICE_PREFIX = "mcpcli"
-ENV_TOKEN_PREFIX = "MCPCLI_TOKEN_"
+SERVICE_PREFIX = "mcpcaller"
+ENV_TOKEN_PREFIX = "MCPCALLER_TOKEN_"
 
 
 class TokenBundle(BaseModel):
@@ -76,7 +76,7 @@ def _username() -> str:
 
 
 def env_override(server: str) -> str | None:
-    """``MCPCLI_TOKEN_<SERVER>`` overrides the keychain lookup entirely."""
+    """``MCPCALLER_TOKEN_<SERVER>`` overrides the keychain lookup entirely."""
     key = ENV_TOKEN_PREFIX + server.upper().replace("-", "_")
     return os.environ.get(key)
 
@@ -111,7 +111,7 @@ def load(server: str) -> TokenBundle | None:
 def save(server: str, bundle: TokenBundle) -> str:
     """Persist ``bundle`` for ``server``. Returns ``"keychain"`` or ``"file"``.
 
-    Falls back to a chmod-600 file under ``~/.config/mcpcli/tokens`` when no
+    Falls back to a chmod-600 file under ``~/.config/mcpcaller/tokens`` when no
     keyring backend is reachable.
     """
     payload = bundle.model_dump_json()

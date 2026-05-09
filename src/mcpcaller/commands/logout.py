@@ -1,4 +1,4 @@
-"""``mcpcli logout`` — wipe tokens for a server. Config stays."""
+"""``mcpcaller logout`` — wipe tokens for a server. Config stays."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from typing import Annotated
 
 import typer
 
-from mcpcli import config as cfg
-from mcpcli import output, service
-from mcpcli.auth import keychain
-from mcpcli.auth import oauth as oauth_module
-from mcpcli.exit_codes import USAGE_ERROR, CLIError
+from mcpcaller import config as cfg
+from mcpcaller import output, service
+from mcpcaller.auth import keychain
+from mcpcaller.auth import oauth as oauth_module
+from mcpcaller.exit_codes import USAGE_ERROR, CLIError
 
 
 def register(app: typer.Typer) -> None:
@@ -36,16 +36,16 @@ def _run(name: str, *, config_path: Path | None) -> None:
         raise CLIError(
             f"unknown server '{name}'",
             exit_code=USAGE_ERROR,
-            hint="run `mcpcli servers` to see what's configured",
+            hint="run `mcpcaller servers` to see what's configured",
         )
     keychain.delete(name)
     output.success(f"OK logged out of '{name}'")
 
 
 def register_refresh_token(app: typer.Typer) -> None:
-    """``mcpcli refresh-token`` — force a refresh.
+    """``mcpcaller refresh-token`` — force a refresh.
 
-    Distinct from ``mcpcli refresh`` which is the *schema* refresh — that
+    Distinct from ``mcpcaller refresh`` which is the *schema* refresh — that
     naming clash was already noted in the spec, so we keep them separate.
     """
 
@@ -68,14 +68,14 @@ def register_refresh_token(app: typer.Typer) -> None:
             raise CLIError(
                 f"unknown server '{name}'",
                 exit_code=USAGE_ERROR,
-                hint="run `mcpcli servers` to see what's configured",
+                hint="run `mcpcaller servers` to see what's configured",
             )
         bundle = keychain.load(name)
         if bundle is None:
             raise CLIError(
                 f"no tokens stored for '{name}'",
                 exit_code=USAGE_ERROR,
-                hint=f"run `mcpcli login {name}` first",
+                hint=f"run `mcpcaller login {name}` first",
             )
         new = await oauth_module.refresh(bundle)
         keychain.save(name, new)
